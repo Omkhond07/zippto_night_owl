@@ -5,7 +5,7 @@ st.set_page_config(page_title="Zippto Night Owl", layout="wide")
 
 @st.cache_data
 def load():
-    d = pd.read_csv("clean_orders.csv.gz",compression=None, parse_dates=["created_at", "week"])
+    d = pd.read_csv("clean_orders.csv.gz",compression="gzip", parse_dates=["created_at", "week"])
     d["hour_band"] = pd.cut(d.hour, [-1, 3, 11, 17, 23],
                             labels=["00-04", "04-12", "12-18", "18-24"]).astype(str)
     return d
