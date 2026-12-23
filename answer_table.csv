@@ -1,0 +1,13 @@
+q,question,answer,query
+1,Delivered orders after cleaning,[{'delivered_orders': 316981}],SELECT COUNT(*) AS delivered_orders FROM orders
+2,Net GMV by city since launch,"[{'city': 'Bengaluru', 'net_gmv': 32123771.74}, {'city': 'Mumbai', 'net_gmv': 29164027.49}, {'city': 'Gurugram', 'net_gmv': 17017372.66}, {'city': 'Hyderabad', 'net_gmv': 16815852.52}]","SELECT city, ROUND(SUM(gmv - refund),2) AS net_gmv FROM orders WHERE since_launch GROUP BY city ORDER BY net_gmv DESC"
+3,Night share of orders since launch (%),[{'night_pct': 16.89}],"SELECT ROUND(100.0*AVG(CASE WHEN period='night' THEN 1 ELSE 0 END),2) AS night_pct FROM orders WHERE since_launch"
+4,AOV night and day,"[{'period': 'day', 'aov': 575.3}, {'period': 'night', 'aov': 475.08}]","SELECT period, ROUND(AVG(gmv),2) AS aov FROM orders WHERE since_launch GROUP BY period"
+5,On-time % night and day,"[{'period': 'day', 'on_time_pct': 66.58}, {'period': 'night', 'on_time_pct': 80.31}]","SELECT period, ROUND(100.0*AVG(on_time),2) AS on_time_pct FROM orders WHERE since_launch GROUP BY period"
+6,"Contribution margin per order, night and day","{'day': 97.17, 'night': -21.52}",Notebook Step 6
+7,City with most negative margin per night order,Hyderabad (-52.14),Notebook Step 6
+8,Night repeat rate (%),[{'repeat_pct': 85.72}],"WITH c AS (SELECT customer_id, COUNT(*) AS n FROM orders WHERE since_launch AND period='night' GROUP BY customer_id) SELECT ROUND(100.0*AVG(CASE WHEN n>=2 THEN 1 ELSE 0 END),2) AS repeat_pct FROM c"
+9,Refund rate (% of GMV),"[{'period': 'day', 'refund_pct': 1.81}, {'period': 'night', 'refund_pct': 2.72}]","SELECT period, ROUND(100.0*SUM(refund)/SUM(gmv),2) AS refund_pct FROM orders WHERE since_launch GROUP BY period"
+10,Duplicate rows removed,3702,len(df) before minus after drop_duplicates('order_id')
+11,Raw rows stamped in UTC,102224,raw.created_at.str.endswith('Z').sum()
+12,Night orders per assigned user and lift,"[{'free_delivery': 0.74670584889563, 'control': 0.6501291742416994, 'lift_pct': 14.854997818945147}]","WITH o AS (SELECT customer_id, COUNT(*) AS n FROM orders WHERE since_launch AND period='night' GROUP BY customer_id), g AS (SELECT e.experiment_group, AVG(COALESCE(o.n,0)) AS per_user FROM exp e LEFT JOIN o USING (customer_id) GROUP BY e.experiment_group) SELECT f.per_user AS free_delivery, c.per_user AS control, 100*(f.per_user/c.per_user - 1) AS lift_pct FROM g f, g c WHERE f.experiment_group='free_delivery' AND c.experiment_group='control'"

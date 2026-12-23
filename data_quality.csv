@@ -1,0 +1,10 @@
+check,rows
+Raw rows,340249
+Rows stamped in UTC (converted to IST),102224
+Rows with a non-standard city spelling (mapped),102359
+Duplicate rows removed,3702
+Test order rows removed,900
+Refund rows (linked to their order),10005
+Refunds with no delivered order,0
+Cancelled rows removed,8661
+Clean delivered orders,316981
